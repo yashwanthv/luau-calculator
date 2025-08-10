@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Luau Web Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .calculator-section, .luau-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .section-title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .display {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn.operator {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn.operator:hover {
+            background: #0056b3;
+        }
+
+        .btn.equals {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn.equals:hover {
+            background: #1e7e34;
+        }
+
+        .btn.clear {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn.clear:hover {
+            background: #c82333;
+        }
+
+        .btn.zero {
+            grid-column: span 2;
+        }
+
+        .luau-controls {
+            margin-bottom: 20px;
+        }
+
+        .script-selector {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+        .execute-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .execute-btn:hover {
+            background: #1e7e34;
+        }
+
+        .execute-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .output-display {
+            background: #1e1e1e;
+            color: #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .features {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .features h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Advanced Luau Web Calculator</h1>
+            <p>Execute Luau scripts directly from your web browser!</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Calculator Section -->
+            <div class="calculator-section">
+                <h2 class="section-title">🧮 Web Calculator</h2>
+                <div class="display" id="display">0</div>
+                
+                <div class="buttons-grid">
+                    <button class="btn clear" onclick="clearDisplay()">C</button>
+                    <button class="btn operator" onclick="setOperation('(')">(</button>
+                    <button class="btn operator" onclick="setOperation(')')">)</button>
+                    <button class="btn operator" onclick="setOperation('/')">/</button>
+                    
+                    <button class="btn" onclick="appendNumber('7')">7</button>
+                    <button class="btn" onclick="appendNumber('8')">8</button>
+                    <button class="btn" onclick="appendNumber('9')">9</button>
+                    <button class="btn operator" onclick="setOperation('*')">×</button>
+                    
+                    <button class="btn" onclick="appendNumber('4')">4</button>
+                    <button class="btn" onclick="appendNumber('5')">5</button>
+                    <button class="btn" onclick="appendNumber('6')">6</button>
+                    <button class="btn operator" onclick="setOperation('-')">-</button>
+                    
+                    <button class="btn" onclick="appendNumber('1')">1</button>
+                    <button class="btn" onclick="appendNumber('2')">2</button>
+                    <button class="btn" onclick="appendNumber('3')">3</button>
+                    <button class="btn operator" onclick="setOperation('+')">+</button>
+                    
+                    <button class="btn zero" onclick="appendNumber('0')">0</button>
+                    <button class="btn" onclick="appendNumber('.')">.</button>
+                    <button class="btn equals" onclick="calculate()">=</button>
+                </div>
+            </div>
+
+            <!-- Luau Script Execution Section -->
+            <div class="luau-section">
+                <h2 class="section-title">⚡ Luau Script Executor</h2>
+                
+                <div class="luau-controls">
+                    <select id="scriptSelector" class="script-selector">
+                        <option value="">Select a Luau script...</option>
+                    </select>
+                    
+                    <button id="executeBtn" class="execute-btn" onclick="executeScript()" disabled>
+                        Execute Script
+                    </button>
+                </div>
+
+                <div class="output-display" id="outputDisplay">
+                    Ready to execute Luau scripts...
+                </div>
+
+                <div id="status" class="status info">
+                    Select a script to get started
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features">
+            <h3>✨ Features</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>🧮 Web Calculator</h4>
+                    <p>Full-featured calculator with history and advanced operations</p>
+                </div>
+                <div class="feature-card">
+                    <h4>⚡ Luau Execution</h4>
+                    <p>Execute your Luau scripts directly from the web interface</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📱 Responsive Design</h4>
+                    <p>Works perfectly on desktop, tablet, and mobile devices</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🔧 Real-time Output</h4>
+                    <p>See script execution results instantly</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Calculator logic
+        class Calculator {
+            constructor() {
+                this.currentInput = '0';
+                this.previousInput = '';
+                this.operation = null;
+                this.shouldResetScreen = false;
+            }
+
+            appendNumber(number) {
+                if (this.shouldResetScreen) {
+                    this.currentInput = number;
+                    this.shouldResetScreen = false;
+                } else {
+                    this.currentInput = this.currentInput === '0' ? number : this.currentInput + number;
+                }
+                this.updateDisplay();
+            }
+
+            setOperation(operation) {
+                if (this.currentInput === '') return;
+                
+                if (this.previousInput !== '') {
+                    this.calculate();
+                }
+                
+                this.operation = operation;
+                this.previousInput = this.currentInput;
+                this.currentInput = '';
+                this.shouldResetScreen = false;
+            }
+
+            calculate() {
+                let computation;
+                const prev = parseFloat(this.previousInput);
+                const current = parseFloat(this.currentInput);
+                
+                if (isNaN(prev) || isNaN(current)) return;
+
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '/':
+                        if (current === 0) {
+                            this.currentInput = 'Error: Division by zero!';
+                            this.updateDisplay();
+                            return;
+                        }
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+
+                this.currentInput = computation.toString();
+                this.operation = null;
+                this.previousInput = '';
+                this.shouldResetScreen = true;
+                this.updateDisplay();
+            }
+
+            clear() {
+                this.currentInput = '0';
+                this.previousInput = '';
+                this.operation = null;
+                this.shouldResetScreen = false;
+                this.updateDisplay();
+            }
+
+            updateDisplay() {
+                document.getElementById('display').textContent = this.currentInput;
+            }
+        }
+
+        // Initialize calculator
+        const calculator = new Calculator();
+
+        // Global calculator functions
+        function appendNumber(number) {
+            calculator.appendNumber(number);
+        }
+
+        function setOperation(operation) {
+            calculator.setOperation(operation);
+        }
+
+        function calculate() {
+            calculator.calculate();
+        }
+
+        function clearDisplay() {
+            calculator.clear();
+        }
+
+        // Luau script execution
+        class LuauExecutor {
+            constructor() {
+                this.scripts = [];
+                this.currentScript = null;
+                this.init();
+            }
+
+            async init() {
+                await this.loadScripts();
+                this.setupEventListeners();
+            }
+
+            async loadScripts() {
+                try {
+                    const response = await fetch('/api/scripts');
+                    const data = await response.json();
+                    this.scripts = data.scripts;
+                    this.populateScriptSelector();
+                } catch (error) {
+                    console.error('Failed to load scripts:', error);
+                    this.showStatus('Failed to load scripts. Make sure the server is running.', 'error');
+                }
+            }
+
+            populateScriptSelector() {
+                const selector = document.getElementById('scriptSelector');
+                selector.innerHTML = '<option value="">Select a Luau script...</option>';
+                
+                this.scripts.forEach(script => {
+                    const option = document.createElement('option');
+                    option.value = script.name;
+                    option.textContent = script.name;
+                    selector.appendChild(option);
+                });
+
+                selector.addEventListener('change', (e) => {
+                    this.currentScript = e.target.value;
+                    document.getElementById('executeBtn').disabled = !this.currentScript;
+                });
+            }
+
+            setupEventListeners() {
+                document.getElementById('executeBtn').addEventListener('click', () => {
+                    this.executeScript();
+                });
+            }
+
+            async executeScript() {
+                if (!this.currentScript) {
+                    this.showStatus('Please select a script first.', 'error');
+                    return;
+                }
+
+                const executeBtn = document.getElementById('executeBtn');
+                const originalText = executeBtn.textContent;
+                
+                // Show loading state
+                executeBtn.innerHTML = '<span class="loading"></span>Executing...';
+                executeBtn.disabled = true;
+                this.showStatus('Executing script...', 'info');
+
+                try {
+                    const response = await fetch('/api/execute-luau', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            scriptName: this.currentScript
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.showOutput(data.output);
+                        this.showStatus(`Script executed successfully: ${this.currentScript}`, 'success');
+                    } else {
+                        this.showOutput(`Error: ${data.error}`);
+                        this.showStatus(`Script execution failed: ${data.error}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('Execution error:', error);
+                    this.showOutput(`Network error: ${error.message}`);
+                    this.showStatus('Network error occurred. Check if server is running.', 'error');
+                } finally {
+                    // Reset button state
+                    executeBtn.textContent = originalText;
+                    executeBtn.disabled = false;
+                }
+            }
+
+            showOutput(output) {
+                const outputDisplay = document.getElementById('outputDisplay');
+                outputDisplay.textContent = output || 'No output';
+            }
+
+            showStatus(message, type) {
+                const status = document.getElementById('status');
+                status.textContent = message;
+                status.className = `status ${type}`;
+            }
+        }
+
+        // Initialize Luau executor when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new LuauExecutor();
+        });
+
+        // Initialize calculator display
+        calculator.updateDisplay();
+    </script>
+</body>
+</html> 

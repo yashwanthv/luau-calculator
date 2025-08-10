@@ -1,0 +1,6 @@
+add 10 5
+mul 4 7
+div 20 4
+pow 2 8
+sub 15 7
+mod 17 5 

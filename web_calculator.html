@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luau Web Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .display {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn.operator {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn.operator:hover {
+            background: #0056b3;
+        }
+
+        .btn.equals {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn.equals:hover {
+            background: #1e7e34;
+        }
+
+        .btn.clear {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn.clear:hover {
+            background: #c82333;
+        }
+
+        .btn.zero {
+            grid-column: span 2;
+        }
+
+        .history {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .history-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .features {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .features h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .feature-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .feature-btn:hover {
+            background: #545b62;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="header">
+            <h1>🧮 Luau Calculator</h1>
+            <p>Web-based calculator with Luau-inspired logic</p>
+        </div>
+
+        <div class="display" id="display">0</div>
+
+        <div class="buttons-grid">
+            <button class="btn clear" onclick="clearDisplay()">C</button>
+            <button class="btn operator" onclick="setOperation('(')">(</button>
+            <button class="btn operator" onclick="setOperation(')')">)</button>
+            <button class="btn operator" onclick="setOperation('/')">/</button>
+            
+            <button class="btn" onclick="appendNumber('7')">7</button>
+            <button class="btn" onclick="appendNumber('8')">8</button>
+            <button class="btn" onclick="appendNumber('9')">9</button>
+            <button class="btn operator" onclick="setOperation('*')">×</button>
+            
+            <button class="btn" onclick="appendNumber('4')">4</button>
+            <button class="btn" onclick="appendNumber('5')">5</button>
+            <button class="btn" onclick="appendNumber('6')">6</button>
+            <button class="btn operator" onclick="setOperation('-')">-</button>
+            
+            <button class="btn" onclick="appendNumber('1')">1</button>
+            <button class="btn" onclick="appendNumber('2')">2</button>
+            <button class="btn" onclick="appendNumber('3')">3</button>
+            <button class="btn operator" onclick="setOperation('+')">+</button>
+            
+            <button class="btn zero" onclick="appendNumber('0')">0</button>
+            <button class="btn" onclick="appendNumber('.')">.</button>
+            <button class="btn equals" onclick="calculate()">=</button>
+        </div>
+
+        <div class="features">
+            <h3>Luau-Inspired Features</h3>
+            <button class="feature-btn" onclick="showFactorial()">Factorial</button>
+            <button class="feature-btn" onclick="showFibonacci()">Fibonacci</button>
+            <button class="feature-btn" onclick="showMathConstants()">Math Constants</button>
+            <button class="feature-btn" onclick="clearHistory()">Clear History</button>
+        </div>
+
+        <div class="history">
+            <h3>Calculation History</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Luau-inspired calculator logic
+        class LuauCalculator {
+            constructor() {
+                this.currentInput = '0';
+                this.previousInput = '';
+                this.operation = null;
+                this.shouldResetScreen = false;
+                this.history = [];
+            }
+
+            // Simulate Luau's string concatenation
+            appendNumber(number) {
+                if (this.shouldResetScreen) {
+                    this.currentInput = number;
+                    this.shouldResetScreen = false;
+                } else {
+                    this.currentInput = this.currentInput === '0' ? number : this.currentInput + number;
+                }
+                this.updateDisplay();
+            }
+
+            // Simulate Luau's type checking
+            setOperation(operation) {
+                if (this.currentInput === '') return;
+                
+                if (this.previousInput !== '') {
+                    this.calculate();
+                }
+                
+                this.operation = operation;
+                this.previousInput = this.currentInput;
+                this.currentInput = '';
+                this.shouldResetScreen = false;
+            }
+
+            // Simulate Luau's math operations
+            calculate() {
+                let computation;
+                const prev = parseFloat(this.previousInput);
+                const current = parseFloat(this.currentInput);
+                
+                if (isNaN(prev) || isNaN(current)) return;
+
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '/':
+                        if (current === 0) {
+                            this.currentInput = 'Error: Division by zero!';
+                            this.updateDisplay();
+                            return;
+                        }
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+
+                // Simulate Luau's string formatting
+                this.currentInput = computation.toString();
+                this.operation = null;
+                this.previousInput = '';
+                this.shouldResetScreen = true;
+                
+                // Add to history (simulating Luau table operations)
+                this.addToHistory(`${prev} ${this.getOperationSymbol(this.operation)} ${current} = ${computation}`);
+                this.updateDisplay();
+            }
+
+            // Simulate Luau's table operations
+            addToHistory(calculation) {
+                this.history.push(calculation);
+                if (this.history.length > 10) {
+                    this.history.shift(); // Keep only last 10 calculations
+                }
+                this.updateHistory();
+            }
+
+            // Simulate Luau's string operations
+            getOperationSymbol(operation) {
+                const symbols = {
+                    '+': '+',
+                    '-': '-',
+                    '*': '×',
+                    '/': '÷'
+                };
+                return symbols[operation] || operation;
+            }
+
+            clear() {
+                this.currentInput = '0';
+                this.previousInput = '';
+                this.operation = null;
+                this.shouldResetScreen = false;
+                this.updateDisplay();
+            }
+
+            updateDisplay() {
+                document.getElementById('display').textContent = this.currentInput;
+            }
+
+            updateHistory() {
+                const historyList = document.getElementById('historyList');
+                historyList.innerHTML = '';
+                
+                // Simulate Luau's ipairs loop
+                for (let i = 0; i < this.history.length; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'history-item';
+                    item.textContent = this.history[i];
+                    historyList.appendChild(item);
+                }
+            }
+
+            clearHistory() {
+                this.history = [];
+                this.updateHistory();
+            }
+        }
+
+        // Initialize calculator
+        const calculator = new LuauCalculator();
+
+        // Global functions for button clicks
+        function appendNumber(number) {
+            calculator.appendNumber(number);
+        }
+
+        function setOperation(operation) {
+            calculator.setOperation(operation);
+        }
+
+        function calculate() {
+            calculator.calculate();
+        }
+
+        function clearDisplay() {
+            calculator.clear();
+        }
+
+        function clearHistory() {
+            calculator.clearHistory();
+        }
+
+        // Luau-inspired mathematical functions
+        function factorial(n) {
+            if (n <= 1) return 1;
+            return n * factorial(n - 1);
+        }
+
+        function fibonacci(n) {
+            if (n <= 1) return n;
+            return fibonacci(n - 1) + fibonacci(n - 2);
+        }
+
+        function showFactorial() {
+            const n = parseInt(prompt("Enter a number for factorial:"));
+            if (n && n > 0 && n <= 20) {
+                const result = factorial(n);
+                alert(`Factorial of ${n} = ${result}`);
+                calculator.addToHistory(`factorial(${n}) = ${result}`);
+            } else {
+                alert("Please enter a valid positive number (1-20)");
+            }
+        }
+
+        function showFibonacci() {
+            const n = parseInt(prompt("Enter a number for Fibonacci:"));
+            if (n && n > 0 && n <= 40) {
+                const result = fibonacci(n);
+                alert(`Fibonacci(${n}) = ${result}`);
+                calculator.addToHistory(`fibonacci(${n}) = ${result}`);
+            } else {
+                alert("Please enter a valid positive number (1-40)");
+            }
+        }
+
+        function showMathConstants() {
+            const constants = {
+                pi: 3.14159,
+                e: 2.71828,
+                phi: 1.61803
+            };
+            
+            let message = "Mathematical Constants:\n";
+            for (const [name, value] of Object.entries(constants)) {
+                message += `${name} = ${value}\n`;
+            }
+            alert(message);
+        }
+
+        // Initialize display
+        calculator.updateDisplay();
+    </script>
+</body>
+</html> 
